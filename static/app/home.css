@@ -119,6 +119,10 @@ body.home {
   backdrop-filter: blur(14px);
   z-index: 20;
 }
+/* 移动端分类条：桌面隐藏，侧栏隐藏的窄屏才显示（见末尾 max-width:900px 规则） */
+.page-tabs {
+  display: none;
+}
 .engines-wrap {
   position: relative;
   display: flex;
@@ -227,6 +231,26 @@ body.home {
   cursor: pointer;
   font-size: 13px;
 }
+.clear-q {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg);
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0.55;
+  cursor: pointer;
+}
+/* display:grid 会盖掉 UA 的 [hidden]{display:none}，必须显式还原 */
+.clear-q[hidden] { display: none; }
+.clear-q:hover { opacity: 1; background: rgba(255, 255, 255, 0.16); }
+[data-color-scheme="light"] .clear-q:hover { background: rgba(0, 0, 0, 0.1); }
 
 .suggest {
   position: absolute;
@@ -482,6 +506,14 @@ body.home {
 @media (max-width: 640px) {
   .site-foot { right: 12px; bottom: 104px; }
   .site-foot.no-beian-mobile .beian { display: none; }
+  /* 窄屏页脚容易被长备案号撑出视口，收成单行省略 */
+  .site-foot .foot-left,
+  .site-foot .foot-right {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .tabbar {
@@ -1543,6 +1575,13 @@ body.home {
 }
 
 @media (max-width: 640px) {
+  /* --icon/--gap 是模板写在 #grid 上的行内变量，普通规则压不过，需 !important（同 [hidden] 的处理）。
+     统一压到移动端尺寸，网格/跨格图标/文件夹内图标的公式都跟着变小，避免右侧溢出。 */
+  #grid {
+    --icon: clamp(56px, 18vw, 72px) !important;
+    --gap: 18px !important;
+    grid-auto-columns: minmax(0, 1fr);
+  }
   #drawer {
     padding: 0 12px 12px;
   }
@@ -1599,11 +1638,17 @@ body.home {
     font-size: 38px;
   }
   #grid {
+    width: 100%;
+    max-width: 100%;
     column-gap: 14px;
     row-gap: 18px;
   }
   .search {
     max-width: 100%;
+  }
+  /* 图标超出一行时，center 会把左侧内容推到不可滚动区域；safe center 退回起点对齐 */
+  #tabbar {
+    justify-content: safe center;
   }
 }
 
@@ -2042,6 +2087,38 @@ body.home {
 @media (max-width: 900px) {
   .side {
     display: none;
+  }
+  .page-tabs {
+    display: flex;
+    gap: 8px;
+    max-width: 100%;
+    margin: -18px 0 20px; /* 收进搜索框下方原有的留白，不额外占垂直空间 */
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .page-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .page-tab {
+    flex: 0 0 auto;
+    max-width: 40vw;
+    padding: 6px 14px;
+    border: 1px solid var(--glass-line);
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--fg);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .page-tab.on {
+    border-color: rgba(79, 140, 255, 0.65);
+    background: rgba(79, 140, 255, 0.28);
   }
 }
 

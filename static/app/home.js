@@ -887,6 +887,28 @@
       });
       list.appendChild(row);
     });
+    renderPageTabs();
+  }
+
+  // 移动端分类条：侧栏在窄屏隐藏，这里给出等价入口；列表与侧栏同源，只复用 goPage
+  function renderPageTabs() {
+    const bar = $("pageTabs");
+    if (!bar) return;
+    const groupList = theme.pageGroup === false ? [] : (S.pageGroups || []);
+    const pages = S.loggedIn ? [""].concat(groupList) : [""];
+    bar.hidden = pages.length < 2;
+    const keepScroll = bar.scrollLeft; // 重建会归零，保住横向滚动位置
+    bar.innerHTML = "";
+    pages.forEach((g) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "page-tab" + (g === activePage ? " on" : "");
+      b.textContent = g || "主页";
+      b.title = g || "主页";
+      b.onclick = () => goPage(g);
+      bar.appendChild(b);
+    });
+    bar.scrollLeft = keepScroll;
   }
 
   const GROUP_ICON_SHOW = 24; // 主面板展示前 24 个，第 25 格是「更多」按钮
@@ -2055,7 +2077,21 @@
       e.preventDefault();
       runSearch($("q").value);
     });
-    $("q").addEventListener("input", (e) => renderSuggest(e.target.value));
+    const q = $("q");
+    const clearQ = $("clearQ");
+    const syncClear = () => { clearQ.hidden = !q.value; };
+    q.addEventListener("input", (e) => {
+      renderSuggest(e.target.value);
+      syncClear();
+    });
+    clearQ.addEventListener("click", () => {
+      q.value = "";
+      renderSuggest("");
+      $("suggest").innerHTML = "";
+      syncClear();
+      q.focus();
+    });
+    syncClear();
 
     const authTabs = [...document.querySelectorAll("#login .auth-tab")];
     const authViews = [...document.querySelectorAll("#login .auth-view")];

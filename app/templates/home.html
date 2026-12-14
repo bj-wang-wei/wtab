@@ -48,9 +48,12 @@
       <div class="engines-menu" id="engines" hidden></div>
     </div>
     <input id="q" name="q" placeholder="搜索或输入网址"{% if config.openType.autofocus %} autofocus{% endif %}>
+    <button type="button" class="clear-q" id="clearQ" aria-label="清空搜索内容" title="清空" hidden>×</button>
     <button class="go" type="submit">搜索</button>
     <div class="suggest" id="suggest" hidden></div>
   </form>
+
+  <nav class="page-tabs" id="pageTabs" hidden aria-label="分类切换"></nav>
 
   <aside class="side" id="side">
     <div class="side-top">
